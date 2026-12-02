@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian · Știrile lumii</title>
+<meta name="description" content="Cele mai importante știri din lume, selectate automat la fiecare 6 ore: război și securitate, politică, financiar, știință, sănătate, geografie, istorie, tehnologie, spațiu.">
+<meta name="theme-color" content="#0f3b3c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   un front page de ziar serios: calm, dens, sigur pe el
+   IDEA    prima pagină a unui cotidian, cu harta agenției de presă drept fotografie de deschidere
+   PICTURE lumea în puncte pe câmpul verde-închis al lacului Izvorul Muntelui; fiecare știre e un reper acolo unde se întâmplă
+   COLOUR  hârtie albă, cerneală #0e1415, verde de lac #0f3b3c, roșu-vermillon #ff5a36 pentru ediția în curs, nouă cerneluri de categorie
+   TYPE    Newsreader pentru titluri, Inter pentru interfață
+   LAYOUT  laptop: frontispiciu + bandă de cotații, hartă pe toată lățimea cu știrea principală dedesubt, apoi flux 8/4 cu coloană laterală; telefon: hartă glisabilă, știrea principală, categorii lipicioase, o coloană */
+:root{--bg:#fff;--ink:#0e1415;--mute:#5a6666;--line:#e2e8e6;--surf:#f2f6f5;--band:#0f3b3c;--band2:#0b3031;--bink:#f2f8f6;--bmute:#a8c7c1;--dot:#2c6965;--acc:#ff5a36;--up:#0f9d63;--down:#d93a2b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1112;--ink:#e7eeec;--mute:#93a4a2;--line:#1f2c2d;--surf:#121b1c;--band:#08201f;--band2:#061918;--dot:#1f4e4b;--up:#35c486;--down:#ff6b5b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1112;--ink:#e7eeec;--mute:#93a4a2;--line:#1f2c2d;--surf:#121b1c;--band:#08201f;--band2:#061918;--dot:#1f4e4b;--up:#35c486;--down:#ff6b5b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+img{max-width:100%;display:block}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+.serif{font-family:Newsreader,Georgia,"Times New Roman",serif}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+@media(min-width:1320px){.wrap{padding-left:0;padding-right:0}}
+.nums{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+
+/* frontispiciu */
+.mast{border-bottom:1px solid var(--line)}
+.mast .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:34px;height:34px;flex:none}
+.logo b{font:700 30px/1 Newsreader,Georgia,serif;letter-spacing:-.02em}
+.logo small{display:block;font-size:13px;color:var(--mute);line-height:1.2;margin-top:3px}
+.edition{font-size:14px;color:var(--mute);text-align:right;line-height:1.35}
+.edition strong{color:var(--ink);font-weight:600}
+.next{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;background:var(--surf);white-space:nowrap}
+.next i{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.ticker{border-bottom:1px solid var(--line);font-size:13px}
+.ticker .wrap{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.ticker .wrap::-webkit-scrollbar{display:none}
+.tk{display:flex;align-items:baseline;gap:8px;padding:9px 18px 9px 0;margin-right:18px;border-right:1px solid var(--line);white-space:nowrap;flex:none}
+.tk:last-child{border-right:0}
+.tk b{font-weight:600}
+.tk .v{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.tk.src{color:var(--mute)}
+@media(max-width:1200px){.tabs{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:24px}}
+@media(max-width:1100px){.ticker .wrap{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+
+/* banda hărții */
+.front{background:var(--band);color:var(--bink);padding:22px 0 40px}
+.maphead{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:10px}
+.maphead h2{margin:0;font:600 17px/1.3 Inter,sans-serif}
+.maphead p{margin:0;color:var(--bmute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend button{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--bmute);padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);min-height:32px}
+.legend button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.legend button[aria-pressed=true]{color:#fff;border-color:var(--c);background:rgba(255,255,255,.06)}
+.mapbox{overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,4vw));padding:0 max(16px,4vw)}
+@media(min-width:1320px){.mapbox{margin:0;padding:0}}
+.mapbox::-webkit-scrollbar{display:none}
+.map{position:relative;width:100%;min-width:640px;aspect-ratio:240/89}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pin{cursor:pointer;stroke:var(--band);stroke-width:2;transition:r .15s}
+.pin:hover,.pin:focus{stroke:#fff}
+.pin:focus{outline:none}
+.halo{fill:none;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:halo 2.6s ease-out infinite}
+@keyframes halo{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.5}}
+.tip{position:absolute;z-index:3;pointer-events:none;background:#fff;color:#0e1415;border-radius:8px;padding:10px 12px;width:min(280px,70vw);font-size:13px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block;font:600 16px/1.25 Newsreader,Georgia,serif;margin-top:3px}
+.tip span{color:#5a6666}
+
+.leads{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:28px;margin-top:26px;align-items:stretch}
+.lead{display:flex;flex-direction:column}
+.lead .acts{margin-top:auto;padding-top:22px}
+.front .btn{border-color:rgba(255,255,255,.25);color:var(--bink)}
+.front .btn:hover{border-color:#fff}
+.front .btn.pri{background:#fff;color:#0e1415;border-color:#fff}
+.lead-m a{display:block;height:100%}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:inherit}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.lead h1{font:600 clamp(30px,3.3vw,46px)/1.06 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:10px 0 14px;text-wrap:balance}
+.lead h1 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.lead p{margin:0 0 14px;font-size:17px;color:#d3e4e0;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.meta b{font-weight:600;color:var(--ink)}
+.front .meta{color:var(--bmute)}.front .meta b{color:var(--bink)}
+.cov{display:inline-flex;align-items:center;gap:5px}
+.cov::before{content:"";width:14px;height:8px;background:radial-gradient(circle,currentColor 2px,transparent 2.5px) 0 0/5px 8px repeat-x;opacity:.8}
+.media{position:relative;overflow:hidden;border-radius:6px;background:color-mix(in oklab,var(--c) 30%,#0b1718);aspect-ratio:16/10}
+.media svg,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lead-m .media{aspect-ratio:auto;height:100%;min-height:280px}
+.subs{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.subs li{padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+.subs li:first-child{padding-top:0;border-top:0}
+.subs h3{font:600 19px/1.22 Newsreader,Georgia,serif;margin:6px 0 6px;text-wrap:pretty}
+.subs h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* navigația pe categorii */
+.cats{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.cats .wrap{display:flex;align-items:center;gap:16px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;padding:8px 0}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:inline-flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;color:var(--mute);flex:none}
+.tab i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink))}
+.tab small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tab:hover{color:var(--ink);background:var(--surf)}
+.tab[aria-current=true]{background:var(--ink);color:var(--bg)}
+.tab[aria-current=true] small{color:inherit;opacity:.7}
+.search{position:relative;flex:0 0 220px}
+.search input{width:100%;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px 0 38px}
+.search input::placeholder{color:var(--mute)}
+.search svg{position:absolute;left:13px;top:12px;width:16px;height:16px;color:var(--mute)}
+
+/* flux */
+.grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:48px;padding-top:36px;padding-bottom:64px}
+.sec{padding:0 0 34px;margin-bottom:34px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sech{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+.sech h2{margin:0;font:600 30px/1.1 Newsreader,Georgia,serif;letter-spacing:-.015em;display:flex;align-items:center;gap:12px}
+.sech h2 i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.sech .n{color:var(--mute);font-size:14px}
+.sech .more{margin-left:auto;font-size:14px;font-weight:600;padding:8px 0;white-space:nowrap}
+.sech .more:hover{text-decoration:underline;text-underline-offset:3px}
+.pair{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
+.card h3{font:600 24px/1.15 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:14px 0 8px;text-wrap:balance}
+.card p{margin:0 0 10px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card h3 a:hover,.row h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row h3{font:600 18px/1.25 Newsreader,Georgia,serif;margin:4px 0 6px;text-wrap:pretty}
+.row .media{aspect-ratio:1;border-radius:5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px 24px}
+.cards .card h3{font-size:21px}
+.toprow{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:22px}
+.toprow .card h3{font-size:19px;margin-top:12px}
+.toprow .card p{display:none}
+.viewh{margin-bottom:26px}
+.viewh h2{font:600 clamp(32px,4vw,46px)/1.05 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px;display:flex;align-items:center;gap:14px}
+.viewh h2 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.viewh p{margin:0;color:var(--mute)}
+.empty{padding:40px 0;color:var(--mute)}
+.empty button{color:var(--ink);font-weight:600;text-decoration:underline}
+mark{background:color-mix(in srgb,var(--acc) 22%,transparent);color:inherit;border-radius:2px}
+
+/* coloana laterală */
+.side{display:grid;gap:36px;align-content:start;align-self:start;position:sticky;top:76px}
+.box h2{font:600 22px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
+.box .sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.otd{list-style:none;margin:0;padding:0}
+.otd li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.otd li:first-child{border-top:0}
+.otd b{font:600 22px/1.1 Newsreader,Georgia,serif;color:var(--dot);font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .otd b{color:#5fb3aa}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .otd b{color:#5fb3aa}}
+.otd a:hover{text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.stats div{background:var(--surf);border-radius:8px;padding:12px}
+.stats b{display:block;font:600 28px/1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.box p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.box p strong{color:var(--ink);font-weight:600}
+details.srcs summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0;min-height:44px;display:flex;align-items:center}
+details.srcs p{font-size:13px;line-height:1.6}
+.note{font-size:13px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}
+
+/* panoul de citire */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,15,16,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:41;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);box-shadow:-20px 0 50px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer[hidden]{display:none}
+.dbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.dbar .chip{margin-right:auto}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.ib:hover{background:var(--surf)}
+.ib svg{width:20px;height:20px}
+.dbody{overflow-y:auto;padding:22px 24px 32px;flex:1}
+.dbody .media{aspect-ratio:16/9;margin-bottom:20px}
+.dbody h2{font:600 clamp(26px,3vw,34px)/1.1 Newsreader,Georgia,serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.dbody .lede{font-size:18px;line-height:1.55;margin:16px 0}
+.orig{font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:12px;margin:16px 0}
+.rel h4{font-size:13px;font-weight:600;margin:22px 0 6px;color:var(--mute)}
+.rel a{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;font-weight:500}
+.rel a:hover{color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{border-color:var(--ink)}
+.toast{visibility:hidden;position:fixed;z-index:50;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .3s}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{background:var(--acc);color:#fff;font-weight:600;padding:8px 14px;border-radius:999px}
+
+/* subsol */
+.foot{background:var(--band2);color:var(--bmute);font-size:14px;padding:44px 0 56px}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:32px}
+.foot h3{color:var(--bink);font:600 18px/1.2 Newsreader,Georgia,serif;margin:0 0 10px}
+.foot p{margin:0 0 10px}
+.foot a{color:var(--bink);text-decoration:underline;text-underline-offset:3px}
+.foot .logo b{color:var(--bink)}
+.foot .logo small{color:var(--bmute)}
+
+.skel{color:var(--bmute);padding:60px 0;font-size:15px}
+
+@media(max-width:1060px){
+  .grid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;border-top:1px solid var(--line);padding-top:32px;position:static}
+  .leads{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .subs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .subs li,.subs li:first-child{border-top:1px solid rgba(255,255,255,.14);padding:14px 0 0}
+}
+@media(max-width:760px){
+  .toprow{grid-template-columns:minmax(0,1fr);gap:0}
+  .toprow .card{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+  .toprow .card:first-child{border-top:0;padding-top:0}
+  .toprow .card>a{order:2}
+  .toprow .card .media{aspect-ratio:1}
+  .toprow .card h3{margin-top:4px}
+  .lead-m .media{min-height:0;aspect-ratio:16/10;height:auto}
+  .search{flex:1 1 100%;order:-1}
+  .cats .wrap{flex-wrap:wrap;gap:0;padding-top:8px}
+  .tabs{flex:1 1 100%}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .foot .wrap{grid-template-columns:minmax(0,1fr)}
+  .edition{text-align:left;flex:1 1 auto;order:2}
+  .next{order:3}
+}
+@media(max-width:600px){
+  .legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;width:calc(100% + 32px)}
+  .legend::-webkit-scrollbar{display:none}
+  .legend button{flex:none}
+  .maphead>div:first-child{flex:1 1 100%}
+  .leads{grid-template-columns:minmax(0,1fr);gap:18px}
+  .lead-m{display:none}
+  .lead h1{margin-top:8px}
+  .edition br{display:none}
+  .edition strong::after{content:" · ";font-weight:400;color:var(--mute)}
+  .next{padding:6px 10px}
+  .subs{grid-template-columns:minmax(0,1fr);gap:0}
+  .subs li{padding:14px 0}
+  .side{grid-template-columns:minmax(0,1fr)}
+  .sech h2{font-size:26px}
+  .card h3{font-size:22px}
+  .drawer{top:auto;height:92svh;width:100%;border-radius:16px 16px 0 0;transform:translateY(102%)}
+  .dbody{padding:18px 18px 28px}
+  .mast .wrap{gap:10px 16px}
+  .logo b{font-size:27px}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Meridian, prima pagină">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0f3b3c"/><ellipse cx="20" cy="20" rx="7.5" ry="18" fill="none" stroke="#7fc4b8" stroke-width="1.6"/><path d="M2 20h36M5 11h30M5 29h30" stroke="#7fc4b8" stroke-width="1.2" fill="none"/><path d="M20 2v36" stroke="#ff5a36" stroke-width="2.2"/></svg>
+      <span><b>Meridian</b><small>Știrile lumii, la fiecare 6 ore · Moldavia Group</small></span>
+    </a>
+    <div class="edition" id="edition">Se încarcă ediția…</div>
+    <span class="next" id="next"><i></i><span>Ediția următoare</span></span>
+  </div>
+</header>
+<div class="ticker" aria-label="Cotații"><div class="wrap" id="ticker"></div></div>
+
+<section class="front" aria-label="Harta și știrea principală">
+  <div class="wrap">
+    <div class="maphead">
+      <div><h2>Unde se întâmplă</h2><p id="mapsub">Știrile ediției, plasate pe hartă</p></div>
+      <div class="legend" id="legend" aria-label="Filtrează harta după categorie"></div>
+    </div>
+    <div class="mapbox" id="mapbox"><div class="map" id="map"><svg id="mapsvg" role="img" aria-label="Harta lumii cu știrile ediției"></svg><div class="tip" id="tip" role="status"></div></div></div>
+    <div class="leads" id="leads"><p class="skel">Se încarcă știrile…</p></div>
+  </div>
+</section>
+
+<nav class="cats" aria-label="Categorii">
+  <div class="wrap">
+    <div class="tabs" id="tabs" role="list"></div>
+    <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input id="q" type="search" placeholder="Caută în ediție" aria-label="Caută în ediție" autocomplete="off"></label>
+  </div>
+</nav>
+
+<main class="wrap grid">
+  <div id="feed" aria-live="polite"></div>
+  <aside class="side" id="side"></aside>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <div class="logo"><span><b>Meridian</b><small>o aplicație <a href="https://www.moldaviagroup.com/aplicatii">Moldavia Group</a></small></span></div>
+      <p style="margin-top:14px">Titlurile și rezumatele aparțin publicațiilor citate; fiecare știre duce la articolul original. Selecția și traducerea sunt automate.</p>
+    </div>
+    <div>
+      <h3>Cum alegem știrile</h3>
+      <p>La fiecare 6 ore citim zeci de redacții internaționale, grupăm articolele despre același subiect și le ordonăm după câte redacții relatează subiectul, autoritatea sursei și cât de proaspătă e știrea.</p>
+    </div>
+    <div>
+      <h3>Ediții</h3>
+      <p id="footed">Patru ediții pe zi, la 02:07, 08:07, 14:07 și 20:07, ora României.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+  <div class="dbar">
+    <span class="chip" id="dchip"></span>
+    <button class="ib" id="dprev" aria-label="Știrea anterioară"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 4-6 6 6 6"/></svg></button>
+    <button class="ib" id="dnext" aria-label="Știrea următoare"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 4 6 6-6 6"/></svg></button>
+    <button class="ib" id="dclose" aria-label="Închide"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+<div class="toast" id="toast" role="status"><span id="toastt">Ediție nouă disponibilă</span><button id="toastb">Actualizează</button></div>
+
+<script>
+{
+/* ── Configurare ─────────────────────────────────────────────────────────
+   Dacă pagina e găzduită în altă parte decât news.json, pune aici adresa completă,
+   de exemplu: window.MERIDIAN_CONFIG = { dataUrl: 'https://NUME.github.io/meridian/news.json' } */
+const CONFIG = Object.assign({ dataUrl: 'news.json', refreshMinutes: 15 }, window.MERIDIAN_CONFIG || {});
+const TZ = 'Europe/Bucharest';
+const CATS = {
+  razboi:     { name: 'Război & securitate', short: 'Război',     color: '#e23d28', desc: 'Conflicte armate, apărare și securitate internațională.' },
+  politica:   { name: 'Politică',            short: 'Politică',   color: '#5b5bd6', desc: 'Alegeri, guverne, diplomație.' },
+  financiar:  { name: 'Financiar',           short: 'Financiar',  color: '#13a26b', desc: 'Piețe, economie, bănci și monede.' },
+  stiinta:    { name: 'Știință',             short: 'Știință',    color: '#2f80ed', desc: 'Descoperiri și cercetare.' },
+  sanatate:   { name: 'Sănătate',            short: 'Sănătate',   color: '#e64a86', desc: 'Medicină, sănătate publică și studii noi.' },
+  geografie:  { name: 'Geografie & planetă', short: 'Geografie',  color: '#0fa3b8', desc: 'Cutremure, climă, natură și fenomene extreme.' },
+  istorie:    { name: 'Istorie & arheologie',short: 'Istorie',    color: '#c08a2e', desc: 'Descoperiri arheologice, istorie și patrimoniu.' },
+  tehnologie: { name: 'Tehnologie & AI',     short: 'Tehnologie', color: '#f07c12', desc: 'Inteligență artificială, cipuri, internet.' },
+  spatiu:     { name: 'Spațiu',              short: 'Spațiu',     color: '#a35bd6', desc: 'Misiuni spațiale și astronomie.' },
+};
+const ORDER = Object.keys(CATS);
+const MAP = {"step":1.5,"lat0":76,"lon0":-180,"rows":89,"cols":240,"data":"AAAAAAAf8B/AA////+AAAAAAAABwAAD/gAAAAAAAAAAAAAAAAAAAAH///8AAAAAAAAcAAH//wAAAAAAAAAAAAA+Pg8H4AB///8AAAAAAAAwCY/////AAAAAAAAAAAAB/8AA/AA///4AAAAAAADgH//////x/8AAAAB/+AAB/+AAH4Af//wAAAAfwAAAH//////////AAgH////+AAAAD8A//8AAAAH//gAf/////////////8B////////wD/g//wAAAAH//4///////////////8P////////+f+A/+AfwAAfz/////////////////AB////////vAeAP4AHgAA/z/////////////////AH///////+AAAAPwAAAAD+P////////////////8AD///////8APwADgAAAAH/P////////////////gAA/wH////wAP8AAAAAAAH+A/////////////3PAAAAcAA////4AP+AAAAAAMAOD////////////8AHgAABgAAf////AP/AAAAAAcBMP////////////gAPAAAAAAAH////4P/wAAAAAWAgP////////////gAOAAAAAAAH////8f/4AAAABnD//////////////6AMAAAAAAAD/////f/+AAAABnn//////////////8AIAAAAAAAD///////+AAAAAMf//////////////6AAAAAAAAAA////////AAAAAB///////////////4AAAAAAAAAAf//////PAAAAAH///////////////yAAAAAAAAAAf//////gAAAAAB///z/x/////////wAAAAAAAAAAf/////+AAAAAAB/z/gfj/////////CAAAAAAAAAAf/////gAAAAAA/wY/gHz////////8DAAAAAAAAAAf/////AAAAAAA/gO/HHx////////wAAAAAAAAAAAf////8AAAAAAA/ACc//4///////3gGAAAAAAAAAAf////4AAAAAAB+ACZ//x///////BgMAAAAAAAAAAH////4AAAAAAAeAkI//9///////8wcAAAAAAAAAAH////4AAAAAAAZ/gEB/////////gw4AAAAAAAAAAB////wAAAAAAAf/gAA/////////wHgAAAAAAAAAAB////AAAAAAAB//4YB/////////wMAAAAAAAAAAAAf///AAAAAAAA//+fv/////////4AAAAAAAAAAAAAX/7CAAAAAAAB//////n///////wAAAAAAAAAAAAAL/wBAAAAAAAD//////z///////wAAAAAAAAAAAAAJ/gBAAAAAAAP////8/4f//////gAAAAAAAAAAAAAE/gAAAAAAAAP////+f8QH/////gAAAAAAAAAAAAAA/AAAAAAAAAf////+f/4H////+IAAAAAAAAAAAAAAPgGwAAAAAAf/////v/8D//f/4IAAAAAAAAAAAAAAfhgMAAAAAA//////P/wA/4f+AAAAAAAAAAAAAAAAHxwBwAAAAAf/////n/wAfwH8QAAAAAAAAAAAAAAAD/gAAAAAAAf/////n/gA/gP+AYAAAAAAAAAAAAAAAfgAAAAAAAf/////z+AAfAF/AIAAAAAAAAAAAAAAAD8AAAAAAA//////7wAAeAB/AIAAAAAAAAAAAAAAAAMAAAAAAAf/////9AAAOAA/gCAAAAAAAAAAAAAAAAMBgAAAAAf/////8EAAOABPAAAAAAAAAAAAAAAAAAGH/gAAAAH//////8AAGAACACAAAAAAAAAAAAAAAAD//gAAAAH//////4AABABAADAAAAAAAAAAAAAAAAAP/4AAAAD//////4AABgAgABAAAAAAAAAAAAAAAAAP//AAAAB+H////wAAAAAwBAAAAAAAAAAAAAAAAAAP//wAAAAAA////wAAAADYDgAAAAAAAAAAAAAAAAAf//wAAAAAA////AAAAABYfAAAAAAAAAAAAAAAAAAf//4AAAAAA////AAAAAAwfgAAAAAAAAAAAAAAAAA///4AAAAAA///8AAAAAAw/cAAAAAAAAAAAAAAAAA////AAAAAAf//8AAAAAAcfMD4AAAAAAAAAAAAAAA////4AAAAAf//wAAAAAAcCcD+AAAAAAAAAAAAAAA/////AAAAAP//wAAAAAAGAAAfgAAAAAAAAAAAAAA/////AAAAAP//wAAAAAADgAAfwAAAAAAAAAAAAAAf////gAAAAH//wAAAAAAAcAAHYAAAAAAAAAAAAAAf////AAAAAP//wAAAAAAAAAAAIAAAAAAAAAAAAAAP///+AAAAAH//4AAAAAAAAAAAAAAAAAAAAAAAAAAP///8AAAAAP//4AAAAAAAAAHiAAAAAAAAAAAAAAAH///8AAAAAP//4IAAAAAAAAHjAAAAAAAAAAAAAAAD///8AAAAAP//w4AAAAAAAD/DAAAAAAAAAAAAAAAA///8AAAAAP//x4AAAAAAAD/7gAAAAAAAAAAAAAAAf//4AAAAAP//BwAAAAAAAH//gAAAAAAAAAAAAAAAf//4AAAAAH//BwAAAAAAAP//4AAAAAAAAAAAAAAAf//wAAAAAH/+DwAAAAAAD///4AAAAAAAAAAAAAAAf//gAAAAAD//BwAAAAAAD///+AAAAAAAAAAAAAAA//+AAAAAAH/+BgAAAAAAH///+AAAAAAAAAAAAAAAf/8AAAAAAD/8AAAAAAAAD////AAAAAAAAAAAAAAA//4AAAAAAD/4AAAAAAAAD////AAAAAAAAAAAAAAA//4AAAAAAB/4AAAAAAAAD////AAAAAAAAAAAAAAA//wAAAAAAB/wAAAAAAAAD///+AAAAAAAAAAAAAAA//wAAAAAAA/gAAAAAAAAB/j//AAAAAAAAAAAAAAB//AAAAAAAA+AAAAAAAAAD4B/+AAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAP8AAQAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAADwAAOAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAA4AAQAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAwABgAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const col = it => (CATS[it.cat] || {}).color || '#7a8a8a';
+const nf = (n, d = 0) => new Intl.NumberFormat('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+function ro(n, one, many) { const m = n % 100; const de = n !== 0 && (m === 0 || m >= 20) ? 'de ' : ''; return `${nf(n)} ${n === 1 ? one : de + many}`; }
+const fmt = (d, o) => new Intl.DateTimeFormat('ro-RO', { timeZone: TZ, ...o }).format(d);
+const hm = d => fmt(d, { hour: '2-digit', minute: '2-digit' });
+function ago(iso) {
+  const d = new Date(iso), m = (Date.now() - d) / 60000;
+  if (m < 2) return 'acum';
+  if (m < 60) return 'acum ' + ro(Math.round(m), 'minut', 'minute');
+  if (m < 60 * 20) return 'acum ' + ro(Math.round(m / 60), 'oră', 'ore');
+  const today = fmt(new Date(), { day: 'numeric', month: 'numeric' }), yest = fmt(new Date(Date.now() - 864e5), { day: 'numeric', month: 'numeric' });
+  const day = fmt(d, { day: 'numeric', month: 'numeric' });
+  if (day === today) return 'azi, ' + hm(d);
+  if (day === yest) return 'ieri, ' + hm(d);
+  return fmt(d, { day: 'numeric', month: 'short' });
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
+
+let D = null, ITEMS = [], BY = new Map(), TOP = [], ctx = [], cur = -1;
+const state = { cat: 'toate', q: '' };
+
+/* ── Ilustrații generate (când știrea nu are fotografie) ───────────────── */
+let artN = 0;
+function art(it) {
+  const c = col(it); let s = 0;
+  for (const ch of String(it.id)) s = (s * 31 + ch.charCodeAt(0)) % 2147483647;
+  s = s || 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const id = 'a' + (artN++), L = `color-mix(in oklab, ${c} 55%, white)`, F = `color-mix(in oklab, ${c} 30%, #071314)`;
+  let g = '';
+  const st = (o = .5, w = 1.5) => `fill="none" style="stroke:${L}" stroke-width="${w}" opacity="${o}"`;
+  switch (it.cat) {
+    case 'stiinta': { const x = 140 + R() * 120, y = 90 + R() * 70;
+      for (let i = 0; i < 5; i++) g += `<ellipse cx="${x}" cy="${y}" rx="${50 + i * 42}" ry="${16 + i * 13}" transform="rotate(${-20 + R() * 40} ${x} ${y})" ${st(.55 - i * .07)}/>`;
+      g += `<circle cx="${x}" cy="${y}" r="13" style="fill:${L}"/>`;
+      for (let i = 0; i < 4; i++) { const a = R() * 6.28, r = 50 + i * 42; g += `<circle cx="${x + Math.cos(a) * r}" cy="${y + Math.sin(a) * (16 + i * 13)}" r="${3 + R() * 3}" style="fill:${L}" opacity=".9"/>`; } break; }
+    case 'razboi': { const x = 250 + R() * 90, y = 150 + R() * 60;
+      for (let i = 1; i < 7; i++) g += `<circle cx="${x}" cy="${y}" r="${i * 34}" ${st(.42)}/>`;
+      g += `<path d="M${x - 230} ${y}H${x + 230}M${x} ${y - 230}V${y + 230}" ${st(.3, 1)}/>`;
+      const a = R() * 6.28; g += `<path d="M${x} ${y}L${x + Math.cos(a) * 240} ${y + Math.sin(a) * 240}A240 240 0 0 0 ${x + Math.cos(a - .6) * 240} ${y + Math.sin(a - .6) * 240}Z" style="fill:${L}" opacity=".18"/>`;
+      for (let i = 0; i < 5; i++) g += `<circle cx="${x + (R() - .5) * 300}" cy="${y + (R() - .5) * 200}" r="${3 + R() * 3}" style="fill:${L}"/>`; break; }
+    case 'financiar': { let v = 170 + R() * 30, pts = [];
+      for (let i = 0; i < 16; i++) { v -= (R() - .32) * 18; v = Math.max(40, Math.min(220, v)); const x = 14 + i * 24.5; g += `<rect x="${x}" y="${v}" width="15" height="${250 - v}" style="fill:${L}" opacity="${.18 + i * .025}"/>`; pts.push(`${x + 7.5},${v - 12}`); }
+      g += `<polyline points="${pts.join(' ')}" ${st(.95, 2.5)}/>`; break; }
+    case 'sanatate': { for (let x = 20; x < 400; x += 40) for (let y = 20; y < 250; y += 40) g += `<path d="M${x - 4} ${y}h8M${x} ${y - 4}v8" ${st(.25, 1.5)}/>`;
+      const y = 125 + (R() - .5) * 40, b = 80 + R() * 200; g += `<path d="M0 ${y}H${b}l14 -10 10 10 12 -70 16 120 12 -62 10 12H400" ${st(1, 3)}/>`; break; }
+    case 'politica': { const x = 200, y = 232; let k = 0; const split = .35 + R() * .3;
+      for (let r = 0; r < 7; r++) { const rad = 70 + r * 22, n = 12 + r * 4; for (let i = 0; i <= n; i++) { const a = Math.PI - i / n * Math.PI; const on = i / n < split; g += `<circle cx="${x + Math.cos(a) * rad}" cy="${y - Math.sin(a) * rad}" r="5.5" style="fill:${on ? L : 'rgba(255,255,255,.75)'}" opacity="${on ? .95 : .3}"/>`; k++; } } break; }
+    case 'geografie': { for (let c2 = 0; c2 < 2; c2++) { const x = 90 + R() * 220, y = 60 + R() * 130;
+      for (let i = 1; i < 8; i++) { let d = ''; for (let a = 0; a <= 24; a++) { const t = a / 24 * 6.283, r = i * 16 * (1 + .18 * Math.sin(t * 3 + c2 * 2) + .1 * Math.cos(t * 5)); d += (a ? 'L' : 'M') + (x + Math.cos(t) * r * 1.3).toFixed(1) + ' ' + (y + Math.sin(t) * r).toFixed(1); } g += `<path d="${d}Z" ${st(.5 - i * .04, 1.4)}/>`; } } break; }
+    case 'istorie': { for (let i = 0; i < 7; i++) { const y = 70 + i * 28 + R() * 8; g += `<path d="M0 ${y} C120 ${y - 12 - R() * 10} 260 ${y + 14} 400 ${y - 6}" ${st(.35, 10 + R() * 8)}/>`; }
+      const x = 60 + R() * 240; g += `<path d="M${x} 230V110a42 42 0 0 1 84 0V230" ${st(.95, 4)}/><path d="M${x - 14} 104h112M${x - 14} 230h112" ${st(.8, 4)}/>`; break; }
+    case 'tehnologie': { for (let i = 0; i < 16; i++) { let x = Math.round(R() * 20) * 20, y = Math.round(R() * 12) * 20, d = `M${x} ${y}`;
+        for (let k = 0; k < 4; k++) { if (R() > .5) x += (R() > .5 ? 1 : -1) * 40; else y += (R() > .5 ? 1 : -1) * 40; d += `L${x} ${y}`; }
+        g += `<path d="${d}" ${st(.55, 2)}/><circle cx="${x}" cy="${y}" r="4.5" style="fill:${L}"/>`; } break; }
+    case 'spatiu': { for (let i = 0; i < 70; i++) g += `<circle cx="${R() * 400}" cy="${R() * 250}" r="${R() * 1.6 + .3}" fill="#fff" opacity="${.3 + R() * .6}"/>`;
+      const x = 120 + R() * 160, y = 110 + R() * 40; g += `<circle cx="${x}" cy="${y}" r="52" style="fill:${L}" opacity=".9"/><ellipse cx="${x}" cy="${y}" rx="96" ry="20" transform="rotate(-16 ${x} ${y})" ${st(.9, 3)}/>`; break; }
+    default: g = '';
+  }
+  return `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in oklab, ${c} 42%, #071314)"/><stop offset="1" style="stop-color:${F}"/></linearGradient></defs><rect width="400" height="250" fill="url(#${id})"/>${g}</svg>`;
+}
+const media = it => `<div class="media" style="--c:${col(it)}">${art(it)}${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>`;
+document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && e.target.closest('.media')) e.target.remove(); }, true);
+
+const chip = (it, short) => `<span class="chip" style="--c:${col(it)}"><i></i>${esc(short ? CATS[it.cat]?.short : CATS[it.cat]?.name)}</span>`;
+const meta = it => `<div class="meta"><b>${esc(it.source)}</b><span class="nw">${ago(it.published)}</span>${it.coverage > 1 ? `<span class="cov nw" title="Subiect relatat de ${it.coverage} redacții">${ro(it.coverage, 'sursă', 'surse')}</span>` : ''}</div>`;
+const hl = t => { if (!state.q) return esc(t); const q = norm(state.q); const n = norm(t); const i = n.indexOf(q); return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); };
+const link = (it, inner) => `<a href="#stire-${esc(it.id)}" data-open="${esc(it.id)}">${inner}</a>`;
+
+/* ── Harta ───────────────────────────────────────────────────────────── */
+const LAND = (() => {
+  const bin = atob(MAP.data), out = [];
+  for (let i = 0; i < MAP.rows * MAP.cols; i++) if (bin.charCodeAt(i >> 3) & (128 >> (i & 7))) out.push([i % MAP.cols, Math.floor(i / MAP.cols)]);
+  return out;
+})();
+const svg = $('#mapsvg'), tip = $('#tip');
+function project(lat, lon, W, H) {
+  const cw = W / MAP.cols, ch = H / MAP.rows;
+  return [((lon - MAP.lon0) / MAP.step) * cw, ((MAP.lat0 - lat) / MAP.step + .5) * ch];
+}
+function visible() {
+  const q = norm(state.q);
+  return ITEMS.filter(it => (state.cat === 'toate' || it.cat === state.cat) && (!q || norm(it.title + ' ' + it.summary + ' ' + it.source).includes(q)));
+}
+function drawMap() {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const cw = W / MAP.cols, ch = H / MAP.rows, r = Math.max(.7, Math.min(cw, ch) * .34);
+  let d = '';
+  for (const [c, rr] of LAND) d += `M${((c + .5 + (rr % 2 ? .5 : 0)) * cw).toFixed(1)} ${((rr + .5) * ch).toFixed(1)}h0`;
+  const pins = visible().filter(it => it.geo);
+  const groups = new Map();
+  for (const it of pins) { const k = it.geo.name + it.geo.lat; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  const pr = W < 700 ? 5 : 6.5;
+  let p = '', halos = '';
+  for (const list of groups.values()) {
+    list.sort((a, b) => b.score - a.score);
+    const [x0, y0] = project(list[0].geo.lat, list[0].geo.lon, W, H);
+    list.forEach((it, k) => {
+      const a = k * 2.39996, rad = k ? pr * 1.9 * Math.sqrt(k) : 0;
+      const x = x0 + Math.cos(a) * rad, y = y0 + Math.sin(a) * rad;
+      const top = TOP.includes(it.id);
+      if (top) halos += `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pr + 3}" style="stroke:${col(it)}"/>`;
+      p += `<circle class="pin" tabindex="0" role="button" aria-label="${esc(CATS[it.cat]?.short)}: ${esc(it.title)}" data-pin="${esc(it.id)}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${top ? pr + 1.5 : pr}" style="fill:${col(it)}"/>`;
+    });
+  }
+  svg.innerHTML = `<path d="${d}" fill="none" stroke="var(--dot)" stroke-width="${(r * 2).toFixed(2)}" stroke-linecap="round"/>${halos}${p}`;
+}
+const mapRO = new ResizeObserver(drawMap); mapRO.observe(svg);
+function showTip(el) {
+  const it = BY.get(el.dataset.pin); if (!it) return;
+  tip.innerHTML = `<span>${esc(CATS[it.cat]?.short)} · ${esc(it.geo.name)}</span><b>${esc(it.title)}</b>`;
+  const W = svg.clientWidth, x = +el.getAttribute('cx'), y = +el.getAttribute('cy');
+  const half = Math.min(140, W * .35);
+  tip.style.left = Math.max(half, Math.min(W - half, x)) + 'px';
+  tip.style.top = y + 'px';
+  tip.classList.add('on');
+}
+svg.addEventListener('pointerover', e => { if (e.target.dataset.pin) showTip(e.target); });
+svg.addEventListener('pointerout', e => { if (e.target.dataset.pin) tip.classList.remove('on'); });
+svg.addEventListener('focusin', e => { if (e.target.dataset.pin) showTip(e.target); });
+svg.addEventListener('focusout', () => tip.classList.remove('on'));
+svg.addEventListener('click', e => { if (e.target.dataset.pin) { ctx = visible(); openStory(e.target.dataset.pin); } });
+svg.addEventListener('keydown', e => { if (e.target.dataset.pin && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ctx = visible(); openStory(e.target.dataset.pin); } });
+
+/* ── Antet, cotații ──────────────────────────────────────────────────── */
+function renderMast() {
+  const g = new Date(D.generatedAt);
+  const day = fmt(g, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('#edition').innerHTML = `<strong>Ediția de ${hm(g)}</strong><br>${esc(day)}`;
+  tickNext();
+}
+function tickNext() {
+  if (!D) return;
+  const n = new Date(D.nextUpdateAt), m = Math.round((n - Date.now()) / 60000);
+  const el = $('#next span');
+  if (m > 0) el.textContent = `Ediția următoare: ${hm(n)} · în ${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min`;
+  else el.textContent = 'Ediția nouă e în pregătire';
+}
+function delta(v, d = 2, suffix = '') {
+  if (v == null || !isFinite(v)) return '';
+  const cls = v > 0 ? 'up' : v < 0 ? 'down' : '';
+  return `<span class="${cls} v">${v > 0 ? '▲' : v < 0 ? '▼' : ''} ${nf(Math.abs(v), d)}${suffix}</span>`;
+}
+function renderTicker() {
+  const x = D.extras || {}, out = [];
+  for (const r of x.fx?.rates || []) {
+    if (r.code === 'XAU') continue;
+    const pct = r.change != null ? r.change / (r.value - r.change) * 100 : null;
+    out.push(`<div class="tk"><b>${esc(r.code)}/RON</b><span class="v">${nf(r.value, 4)}</span>${delta(pct, 2, '%')}</div>`);
+  }
+  for (const m of [...(x.markets || []), ...(x.crypto || [])]) {
+    const val = m.value == null ? '' : `<span class="v">${m.unit === 'USD' ? '$' : ''}${nf(m.value, m.value >= 1000 ? 0 : 2)}</span>`;
+    out.push(`<div class="tk"><b>${esc(m.label)}</b>${val}${delta(m.change, m.change != null && Math.abs(m.change) < 10 ? 2 : 1, '%')}</div>`);
+  }
+  if (!out.length) { $('.ticker').hidden = true; return; }
+  const src = [x.fx ? `Curs BNR din ${fmt(new Date(x.fx.date + 'T12:00:00Z'), { day: 'numeric', month: 'short' })}` : '', (x.markets?.length || x.crypto?.length) ? `piețe: ${x.marketsDate ? fmt(new Date(x.marketsDate + 'T12:00:00Z'), { day: 'numeric', month: 'short' }) : 'la ' + hm(new Date(D.generatedAt))}` : ''].filter(Boolean).join(', ');
+  $('#ticker').innerHTML = out.join('') + `<div class="tk src">${esc(src)}</div>`;
+}
+
+/* ── Legenda hărții, prima pagină ───────────────────────────────────── */
+function renderLegend() {
+  const geo = ITEMS.filter(i => i.geo);
+  const places = new Set(geo.map(i => i.geo.name)).size;
+  $('#mapsub').textContent = `${ro(geo.length, 'știre plasată', 'știri plasate')} pe hartă, în ${ro(places, 'loc', 'locuri')}`;
+  $('#legend').innerHTML = ORDER.filter(c => geo.some(i => i.cat === c)).map(c =>
+    `<button style="--c:${CATS[c].color}" data-cat="${c}" aria-pressed="${state.cat === c}"><i></i>${CATS[c].short}</button>`).join('');
+}
+function renderLeads() {
+  const [a, ...rest] = TOP.map(id => BY.get(id)).filter(Boolean);
+  if (!a) { $('#leads').innerHTML = ''; return; }
+  const subs = rest.slice(0, 3);
+  $('#leads').innerHTML = `
+    <article class="lead">${chip(a)}<h1>${link(a, esc(a.title))}</h1><p>${esc(a.summary)}</p>${meta(a)}<div class="acts"><button class="btn pri" data-open="${esc(a.id)}">Deschide știrea</button><a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">La ${esc(a.source)} ↗</a></div></article>
+    <figure class="lead-m" style="margin:0">${link(a, media(a))}</figure>
+    <ol class="subs">${subs.map(s => `<li>${chip(s, true)}<h3>${link(s, esc(s.title))}</h3>${meta(s)}</li>`).join('')}</ol>`;
+}
+
+/* ── Navigație ─────────────────────────────────────────────────────── */
+function renderTabs() {
+  const n = c => ITEMS.filter(i => i.cat === c).length;
+  $('#tabs').innerHTML = `<button class="tab" role="listitem" data-cat="toate" aria-current="${state.cat === 'toate'}">Toate <small>${ITEMS.length}</small></button>` +
+    ORDER.filter(n).map(c => `<button class="tab" role="listitem" style="--c:${CATS[c].color}" data-cat="${c}" aria-current="${state.cat === c}"><i></i>${CATS[c].short} <small>${n(c)}</small></button>`).join('');
+}
+
+/* ── Fluxul principal ───────────────────────────────────────────────── */
+const bigCard = it => `<article class="card">${link(it, media(it))}<h3>${link(it, hl(it.title))}</h3><p>${hl(it.summary)}</p>${meta(it)}</article>`;
+const rowItem = it => `<li class="row"><div>${state.cat === 'toate' && !state.q ? '' : chip(it, true)}<h3>${link(it, hl(it.title))}</h3>${meta(it)}</div>${link(it, media(it))}</li>`;
+
+function renderFeed() {
+  const f = $('#feed');
+  const list = visible().sort((a, b) => b.score - a.score);
+  if (state.q) {
+    ctx = list;
+    f.innerHTML = `<header class="viewh"><h2>Rezultate</h2><p>${ro(list.length, 'știre conține', 'știri conțin')} „${esc(state.q)}"${state.cat !== 'toate' ? ' în ' + esc(CATS[state.cat].name) : ''}.</p></header>` +
+      (list.length ? `<ol class="rows">${list.map(rowItem).join('')}</ol>` : `<p class="empty">Nicio știre nu se potrivește. <button data-clear>Șterge căutarea</button></p>`);
+    return;
+  }
+  if (state.cat !== 'toate') {
+    const c = CATS[state.cat];
+    ctx = list;
+    f.innerHTML = `<header class="viewh" style="--c:${c.color}"><h2><i></i>${esc(c.name)}</h2><p>${esc(c.desc)} ${ro(list.length, 'știre', 'știri')} în această ediție.</p></header><div class="cards">${list.map(bigCard).join('')}</div>`;
+    return;
+  }
+  const shown = new Set(TOP.slice(0, 4));
+  const more = TOP.slice(4).map(id => BY.get(id)).filter(Boolean);
+  more.forEach(i => shown.add(i.id));
+  let html = more.length ? `<section class="sec"><div class="sech"><h2>Tot în prim-plan</h2></div><div class="toprow" style="--n:${Math.min(4, more.length)}">${more.map(it => `<article class="card">${link(it, media(it))}<div>${chip(it, true)}<h3>${link(it, esc(it.title))}</h3>${meta(it)}</div></article>`).join('')}</div></section>` : '';
+  ctx = TOP.map(id => BY.get(id)).filter(Boolean);
+  for (const c of ORDER) {
+    const all = list.filter(i => i.cat === c);
+    const rest = all.filter(i => !shown.has(i.id));
+    if (!rest.length) continue;
+    const [first, ...others] = rest;
+    ctx.push(...rest.slice(0, 5));
+    html += `<section class="sec" style="--c:${CATS[c].color}"><div class="sech"><h2><i></i>${esc(CATS[c].name)}</h2><span class="n">${ro(all.length, 'știre', 'știri')}</span>${all.length > 5 ? `<button class="more" data-cat="${c}">Toate →</button>` : ''}</div>
+      <div class="pair">${bigCard(first)}<ol class="rows">${others.slice(0, 4).map(rowItem).join('')}</ol></div></section>`;
+  }
+  f.innerHTML = html;
+}
+
+/* ── Coloana laterală ───────────────────────────────────────────────── */
+function renderSide() {
+  const x = D.extras || {}, s = D.stats || {};
+  const g = new Date(D.generatedAt);
+  let html = '';
+  if (x.onThisDay?.length) html += `<section class="box"><h2>Azi în istorie</h2><p class="sub">${esc(fmt(g, { day: 'numeric', month: 'long' }))}, de-a lungul timpului</p><ol class="otd">${x.onThisDay.map(e => `<li><b>${esc(e.year)}</b><span>${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.text)}</a>` : esc(e.text)}</span></li>`).join('')}</ol></section>`;
+  html += `<section class="box"><h2>Despre această ediție</h2><p class="sub">Generată la ${hm(g)}, ora României</p>
+    <div class="stats"><div><b>${nf(ITEMS.length)}</b><span>știri</span></div><div><b>${nf(s.sources || 0)}</b><span>redacții</span></div><div><b>${nf(s.places || 0)}</b><span>locuri</span></div></div>
+    ${s.articles ? `<p>Am citit <strong>${ro(s.articles, 'articol', 'articole')}</strong> din ${ro(s.feedsOk || s.feeds, 'flux', 'fluxuri')} și am păstrat cele mai relatate subiecte.</p>` : ''}
+    <p>Ediția următoare apare la <strong>${hm(new Date(D.nextUpdateAt))}</strong>. Pagina se reîmprospătează singură.</p>
+    ${D.demo ? `<p class="note">Ediție demonstrativă, alcătuită din știri reale din 25 noiembrie – 2 decembrie 2026. După instalare, colectorul o înlocuiește automat la fiecare 6 ore.</p>` : ''}
+    ${D.translation === 'auto' ? `<p>Titlurile din presa străină sunt traduse automat; titlul original apare la fiecare știre.</p>` : ''}
+    ${D.sources?.length ? `<details class="srcs"><summary>${ro(D.sources.length, 'sursă monitorizată', 'surse monitorizate')}</summary><p>${D.sources.map(esc).join(', ')}.</p></details>` : ''}</section>`;
+  $('#side').innerHTML = html;
+}
+
+/* ── Panoul de citire ───────────────────────────────────────────────── */
+const drawer = $('#drawer'), scrim = $('#scrim');
+let lastFocus = null;
+function openStory(id, push = true) {
+  const it = BY.get(id); if (!it) return;
+  if (!ctx.some(i => i.id === id)) ctx = visible().sort((a, b) => b.score - a.score);
+  cur = ctx.findIndex(i => i.id === id);
+  if (drawer.hidden) lastFocus = document.activeElement;
+  $('#dchip').outerHTML = `<span class="chip" id="dchip" style="--c:${col(it)}"><i></i>${esc(CATS[it.cat]?.name)}</span>`;
+  const host = (() => { try { return new URL(it.url).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  $('#dbody').innerHTML = `${media(it)}<h2 id="dtitle">${esc(it.title)}</h2>${meta(it)}
+    ${it.summary ? `<p class="lede">${esc(it.summary)}</p>` : ''}
+    ${it.titleOriginal ? `<p class="orig">Titlul original: ${esc(it.titleOriginal)}</p>` : ''}
+    ${it.geo ? `<p class="meta"><span>Locul pe hartă: ${esc(it.geo.name)}</span></p>` : ''}
+    <div class="acts"><a class="btn pri" href="${esc(it.url)}" target="_blank" rel="noopener">Citește la ${esc(it.source)} ↗</a><button class="btn" id="copy">Copiază linkul</button></div>
+    ${it.related?.length ? `<div class="rel"><h4>Același subiect, relatat și de</h4>${it.related.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener"><span>${esc(r.source)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
+    <p class="meta" style="margin-top:22px"><span>Sursa: ${esc(host)}</span></p>`;
+  $('#dprev').disabled = cur <= 0; $('#dnext').disabled = cur < 0 || cur >= ctx.length - 1;
+  $('#dprev').style.opacity = cur <= 0 ? .35 : 1; $('#dnext').style.opacity = cur >= ctx.length - 1 ? .35 : 1;
+  drawer.hidden = false;
+  requestAnimationFrame(() => { drawer.classList.add('on'); scrim.classList.add('on'); });
+  $('#dbody').scrollTop = 0;
+  $('#dclose').focus({ preventScroll: true });
+  document.body.style.overflow = 'hidden';
+  if (push) history.replaceState(null, '', '#stire-' + id);
+  $('#copy').onclick = async () => {
+    const url = location.href.split('#')[0] + '#stire-' + id;
+    try { await navigator.clipboard.writeText(url); $('#copy').textContent = 'Link copiat'; } catch { $('#copy').textContent = 'Copierea nu e permisă aici'; }
+  };
+}
+function closeStory() {
+  drawer.classList.remove('on'); scrim.classList.remove('on');
+  document.body.style.overflow = '';
+  setTimeout(() => { drawer.hidden = true; }, 280);
+  if (location.hash.startsWith('#stire-')) history.replaceState(null, '', state.cat !== 'toate' ? '#' + state.cat : location.pathname + location.search);
+  lastFocus?.focus?.({ preventScroll: true });
+}
+$('#dclose').onclick = closeStory; scrim.onclick = closeStory;
+$('#dprev').onclick = () => cur > 0 && openStory(ctx[cur - 1].id);
+$('#dnext').onclick = () => cur < ctx.length - 1 && openStory(ctx[cur + 1].id);
+drawer.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = [...drawer.querySelectorAll('a,button:not([disabled])')];
+  if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+});
+
+/* ── Interacțiuni ───────────────────────────────────────────────────── */
+function setCat(c, scroll = true) {
+  state.cat = state.cat === c && c !== 'toate' && !scroll ? 'toate' : c;
+  history.replaceState(null, '', state.cat === 'toate' ? location.pathname + location.search : '#' + state.cat);
+  renderTabs(); renderLegend(); renderFeed(); drawMap();
+  if (scroll) { const top = $('.cats').getBoundingClientRect().top + scrollY - 1; scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o) { e.preventDefault(); openStory(o.dataset.open); return; }
+  const c = e.target.closest('[data-cat]');
+  if (c) { e.preventDefault(); setCat(c.dataset.cat, !c.closest('.legend')); return; }
+  if (e.target.closest('[data-clear]')) { $('#q').value = ''; state.q = ''; renderFeed(); drawMap(); }
+});
+let qT;
+$('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => {
+  state.q = e.target.value.trim(); renderFeed(); drawMap();
+  const top = $('.cats').getBoundingClientRect().top + scrollY - 1; if (state.q && scrollY < top - 2) scrollTo({ top });
+}, 160); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !drawer.hidden) closeStory();
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
+  if (!drawer.hidden && e.key === 'ArrowRight' && document.activeElement.tagName !== 'INPUT') $('#dnext').click();
+  if (!drawer.hidden && e.key === 'ArrowLeft' && document.activeElement.tagName !== 'INPUT') $('#dprev').click();
+});
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('stire-')) { openStory(h.slice(6), false); return; }
+  if (CATS[h] && state.cat !== h) setCat(h, false);
+}
+addEventListener('hashchange', route);
+
+/* ── Date ───────────────────────────────────────────────────────────── */
+async function fetchData() {
+  const r = await fetch(CONFIG.dataUrl + (CONFIG.dataUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function apply(data) {
+  D = data;
+  ITEMS = (D.items || []).filter(i => i && i.id && i.title && CATS[i.cat]);
+  BY = new Map(ITEMS.map(i => [i.id, i]));
+  TOP = (D.top || []).filter(id => BY.has(id));
+  if (!TOP.length) TOP = ITEMS.slice().sort((a, b) => b.score - a.score).slice(0, 7).map(i => i.id);
+  const nx = new Date(D.nextUpdateAt), step = (D.intervalHours || 6) * 3600e3;
+  const slots = [0, 1, 2, 3].map(k => new Date(+nx + k * step)).sort((a, b) => hm(a).localeCompare(hm(b))).map(hm);
+  $('#footed').textContent = `Patru ediții pe zi, la ${slots.slice(0, 3).join(', ')} și ${slots[3]}, ora României.`;
+  renderMast(); renderTicker(); renderLegend(); renderLeads(); renderTabs(); renderFeed(); renderSide(); drawMap();
+}
+async function boot() {
+  let data = null;
+  try { data = await fetchData(); try { localStorage.setItem('meridian:last', JSON.stringify(data)); } catch {} }
+  catch (e) {
+    try { data = JSON.parse(localStorage.getItem('meridian:last') || 'null'); } catch {}
+    if (!data && window.MERIDIAN_DEMO) data = window.MERIDIAN_DEMO;
+  }
+  if (!data) { $('#leads').innerHTML = `<p class="skel">Ediția nu a putut fi încărcată. Verifică adresa fișierului news.json în configurare sau <button style="text-decoration:underline;color:inherit" onclick="location.reload()">încearcă din nou</button>.</p>`; return; }
+  apply(data);
+  const mb = $('#mapbox');
+  if (mb.scrollWidth > mb.clientWidth) mb.scrollLeft = (mb.scrollWidth - mb.clientWidth) * 0.52;
+  route();
+  setInterval(tickNext, 30000);
+  setInterval(async () => {
+    try {
+      const n = await fetchData();
+      if (n.generatedAt !== D.generatedAt) {
+        try { localStorage.setItem('meridian:last', JSON.stringify(n)); } catch {}
+        $('#toastt').textContent = `Ediția de ${hm(new Date(n.generatedAt))} e gata`;
+        $('#toast').classList.add('on');
+        $('#toastb').onclick = () => { $('#toast').classList.remove('on'); apply(n); };
+      }
+    } catch {}
+  }, CONFIG.refreshMinutes * 60000);
+}
+boot();
+}
+</script>
+</body>
+</html>

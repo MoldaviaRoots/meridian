@@ -1,0 +1,12 @@
+{
+  "name": "meridian",
+  "private": true,
+  "description": "Știrile lumii, selectate automat la fiecare 6 ore — Moldavia Group",
+  "type": "module",
+  "scripts": {
+    "stiri": "node scripts/fetch-news.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
