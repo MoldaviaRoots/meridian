@@ -18,7 +18,7 @@ permissions:
 
 concurrency:
   group: stiri
-  cancel-in-progress: false
+  cancel-in-progress: false   # rulările pornesc pe rând, nu simultan
 
 jobs:
   editie:
@@ -49,7 +49,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add news.json
           git diff --staged --quiet || git commit -m "Ediția $(date -u +'%Y-%m-%d %H:%M') UTC"
-          git push
+          # dacă între timp a mai rulat o ediție, păstrăm varianta cea mai nouă (a noastră)
+          for i in 1 2 3; do
+            git push && break
+            git pull --rebase -X theirs origin main || { git checkout --theirs news.json 2>/dev/null; git add news.json; GIT_EDITOR=true git rebase --continue; }
+          done
 
       - name: Pregătesc site-ul
         run: |
