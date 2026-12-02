@@ -116,6 +116,66 @@ async function translateAI(items) {
   return items.filter(it => !done.has(it));       // ce a rămas netradus
 }
 
+// ── Pregătirea textului englezesc, ca traducerea gratuită să iasă mai curată ──
+const GLOSSARY = [
+  [/\bG\.?O\.?P\.?(?=\s|$|[,:;'’])/g, 'Republican'],
+  [/\bthe Fed\b/g, 'the Federal Reserve'],
+  [/\bFed\b(?=\s+(?:chair|officials|governor|rate|cuts|holds|raises|says|minutes))/g, 'Federal Reserve'],
+  [/^(Live|LIVE|Watch|Video|Analysis|Opinion|Explainer)\s*[:|–-]\s*/, ''],
+  [/\s+[–—-]\s+as it happened$/i, ''],
+  [/\s*\|\s*[^|]{2,40}$/, ''],                       // „… | Nume publicație"
+];
+// U.S. → US, F.D.A. → FDA (stilul NYT derutează traducătorul)
+const undot = t => t.replace(/\b(?:[A-Z]\.){2,}(?![a-z])/g, m => m.replace(/\./g, ''));
+
+// Titlurile „Title Case" (NYT, NASA…) se traduc prost: le trecem în stil propoziție,
+// lăsând cu majusculă doar cuvintele care nu apar niciodată scrise cu literă mică (nume proprii).
+const COMMON = ('a about above across act action add after again against age ago agree ahead aid aim air all allow almost alone along already also although always among amid and announce another answer any anyone appear area arms army around arrest as ask at attack attempt avoid away back bad ban base battle be beat become been before begin behind being believe below best better between big bill blame block body border both break bring build but buy by call can car care case cause chance change charge chief child choose city claim clear close come comes coming concern continue control cost could count country crash crisis cross cut cuts danger day deal death debate decide decision defeat defend deny despite die dies different do does down draw drive drop during early ease economy effort election elected end ends enter even ever every face fail fall falls family far fast fear fight file files final find fire first fly for force form former found free from full fund future gain game get give go goes good grow growth guide half hand hard has have head hear heart help her here high him his hit hits hold holds home hope hospital how huge if in into is it its job join just keep key kill kills killed know land large last late law lead leader leaders leave left less let life light like line little live local long look lose loss lost low made major make makes many mark may more most move moves much must name names near need never new news next no not now of off offer on once one only open or order other our out over own part pass passes pay people plan plans play police power price push put raise raises rate reach ready record reject remain report rescue return reveal rise rises risk role rule run runs safe said save say says search see seek seen sell send set sets shift shot should show shows side sign since slow small so some soon speak split stand start stay step still stop strike strikes study such support take takes talk talks tell than that the their them then there these they this those threat through to top toward trade trial try turn under until up urge urges use very victory vote wait want war warn warns was watch way we week well were what when where which while who why will win with without woman women work world would year years yet young bank house board peace state black white front press office court provide biology encryption closer agents shop century cars making prime'
+).split(' ');
+function buildVocab(items) {
+  const lower = new Set(COMMON);
+  for (const it of items) for (const w of `${it.summary || ''} ${it.title}`.match(/\b[a-z][a-z'’-]+\b/g) || []) lower.add(w);
+  return lower;
+}
+// Nume compuse care trebuie să rămână cu majuscule
+const NAMES = /\b(West Bank|White House|Black Friday|Board of Peace|Prime Minister|Supreme Court|Federal Reserve|Wall Street|Middle East|Red Sea|Black Sea|Islamic State|European Union|European Commission|United Nations|Security Council|North Korea|South Korea|New York|Silicon Valley|Hong Kong|Gaza Strip|Strait of Hormuz|World Cup|Nobel Prize|Space Station|Milky Way|Big Tech|Bank of England|Bank of Japan|House of Commons|House of Representatives|Senate Majority Leader|Epstein Files|Air Force|Navy SEALs?|Health Care|Social Security)\b/g;
+function sentenceCase(title, vocab) {
+  const words = title.replace(NAMES, m => m === 'Health Care' ? 'health care' : m.replace(/ /g, '\u00a0')).split(/( +)/);
+  const caps = words.filter(w => /^[A-Z][a-z]{2,}/.test(w)).length;
+  const long = words.filter(w => /^[A-Za-z]{3,}/.test(w)).length;
+  if (!long || caps / long < 0.6) return title;
+  let first = true;
+  return words.map(w => {
+    if (/^\s+$/.test(w) || !w) return w;
+    const core = w.replace(/^[^A-Za-z]+|[^A-Za-z'’-]+$/g, '');
+    const lower = !first && /^[A-Z][a-z'’-]+$/.test(core) && vocab.has(core.toLowerCase());
+    first = /[:?!.]$/.test(w);                          // după două puncte, cuvântul următor rămâne cu majusculă
+    return lower ? w.replace(core, core.toLowerCase()) : w;
+  }).join('').replace(/\u00a0/g, ' ');
+}
+export function prepare(items) {
+  const vocab = buildVocab(items);
+  for (const it of items) {
+    let t = undot(it.title);
+    for (const [re, rep] of GLOSSARY) t = t.replace(re, rep);
+    it._src = sentenceCase(t, vocab);
+    let s = undot(it.summary || '');
+    for (const [re, rep] of GLOSSARY.slice(0, 3)) s = s.replace(re, rep);
+    it._srcSummary = s;
+  }
+}
+
+// ── Finisarea textului românesc ──
+export function polish(t = '') {
+  return t
+    .replace(/ş/g, 'ș').replace(/ţ/g, 'ț').replace(/Ş/g, 'Ș').replace(/Ţ/g, 'Ț')   // diacritice corecte (virgulă, nu sedilă)
+    .replace(/[“"]([^“”"]+)[”"]/g, '„$1”')                                          // ghilimele românești
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^./, c => c.toUpperCase())
+    .trim();
+}
+
 export async function translateItems(items) {
   const mode = (process.env.TRANSLATE || 'auto').toLowerCase();
   const todo = items.filter(it => (it.lang || 'en') !== 'ro');
@@ -130,12 +190,14 @@ export async function translateItems(items) {
   }
   if (rest.length) {
     console.log(`→ Traduc gratuit ${rest.length} știri…`);
-    const texts = rest.flatMap(it => [it.title, it.summary || '']);
+    prepare(rest);
+    const texts = rest.flatMap(it => [it._src, it._srcSummary]);
     const tr = await translateFree(texts);
     rest.forEach((it, k) => {
       const t = tr[k * 2], s = tr[k * 2 + 1];
-      if (t && t !== it.title) { it.titleOriginal = it.title; it.title = t; it.translated = 'auto'; }
-      if (s) it.summary = s;
+      if (t && t !== it._src) { it.titleOriginal = it.title; it.title = polish(t); it.translated = 'auto'; }
+      if (s && s !== it._srcSummary) it.summary = polish(s);
+      delete it._src; delete it._srcSummary;
     });
   }
   return used;
@@ -144,5 +206,5 @@ export async function translateItems(items) {
 // Traducere simplă a unei liste de texte (folosită pentru „Azi în istorie")
 export async function translateTexts(texts) {
   if ((process.env.TRANSLATE || 'auto').toLowerCase() === 'off') return texts;
-  try { return await translateFree(texts); } catch { return texts; }
+  try { return (await translateFree(texts)).map(polish); } catch { return texts; }
 }
