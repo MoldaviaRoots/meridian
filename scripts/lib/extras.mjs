@@ -5,13 +5,28 @@ const UA = 'Mozilla/5.0 (compatible; MeridianNews/1.0; +https://github.com)';
 const get = (url, opts = {}) => fetch(url, { headers: { 'User-Agent': UA, ...opts.headers }, signal: AbortSignal.timeout(15000) });
 
 // ── Cursul BNR (ultimele două ședințe, pentru variație) ─────────────────────
+const BROWSER = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' };
 export async function bnr() {
-  const xml = await (await get('https://www.bnr.ro/nbrfxrates10days.xml')).text();
+  for (const url of ['https://www.bnr.ro/nbrfxrates10days.xml', 'https://www.bnr.ro/nbrfxrates.xml', 'https://bnr.ro/nbrfxrates.xml']) {
+    try { const r = parseBnr(await (await get(url, { headers: BROWSER })).text()); if (r) return r; } catch {}
+  }
+  // rezervă: cursul de referință al Băncii Centrale Europene
+  const j = await (await get('https://api.frankfurter.app/latest?from=EUR&to=RON,USD,GBP,CHF')).json();
+  const ron = j.rates?.RON;
+  if (!ron) throw new Error('fără curs valutar');
+  return {
+    source: 'BCE',
+    date: j.date,
+    rates: [['EUR', ron], ['USD', ron / j.rates.USD], ['GBP', ron / j.rates.GBP], ['CHF', ron / j.rates.CHF]]
+      .filter(([, v]) => isFinite(v)).map(([code, v]) => ({ code, value: +v.toFixed(4), change: null })),
+  };
+}
+function parseBnr(xml) {
   const cubes = [...xml.matchAll(/<Cube date="([\d-]+)">([\s\S]*?)<\/Cube>/g)]
     .map(m => ({ date: m[1], rates: Object.fromEntries([...m[2].matchAll(/<Rate currency="(\w+)"(?: multiplier="(\d+)")?>([\d.]+)<\/Rate>/g)]
       .map(r => [r[1], parseFloat(r[3]) / (r[2] ? parseInt(r[2]) : 1)])) }))
     .sort((a, b) => b.date.localeCompare(a.date));
-  if (!cubes.length) throw new Error('BNR: fără date');
+  if (!cubes.length) return null;
   const [now, prev] = cubes;
   const pick = ['EUR', 'USD', 'GBP', 'CHF', 'MDL', 'XAU'];
   return {
@@ -47,9 +62,13 @@ export async function markets() {
   for (const [sym, id, label, unit] of SYMBOLS) {
     try {
       const j = await (await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`)).json();
-      const m = j?.chart?.result?.[0]?.meta;
+      const res = j?.chart?.result?.[0], m = res?.meta;
       if (!m?.regularMarketPrice) continue;
-      const prev = m.chartPreviousClose || m.previousClose;
+      // închiderea din ziua de tranzacționare precedentă (nu cea de la începutul intervalului)
+      const closes = (res.indicators?.quote?.[0]?.close || []).filter(v => v != null);
+      const lastTs = res.timestamp?.[res.timestamp.length - 1];
+      const sameDay = lastTs && m.regularMarketTime && Math.abs(m.regularMarketTime - lastTs) < 86400;
+      const prev = m.previousClose || (closes.length >= 2 ? closes[sameDay ? closes.length - 2 : closes.length - 1] : null);
       out.push({ id, label, value: m.regularMarketPrice, unit: unit === 'pct' ? 'pts' : unit, change: prev ? ((m.regularMarketPrice - prev) / prev) * 100 : null });
     } catch {}
   }

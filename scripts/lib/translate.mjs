@@ -7,13 +7,14 @@ const UA = 'Mozilla/5.0 (compatible; MeridianNews/1.0)';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ── Traducere gratuită ─────────────────────────────────────────────────────
-async function gtx(text, to = 'ro') {
+async function gtx(text, to = 'ro', attempt = 0) {
   const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${to}&dt=t`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'User-Agent': UA },
     body: 'q=' + encodeURIComponent(text),
     signal: AbortSignal.timeout(20000),
   });
+  if ((res.status === 429 || res.status >= 500) && attempt < 3) { await sleep(3000 * (attempt + 1)); return gtx(text, to, attempt + 1); }
   if (!res.ok) throw new Error('gtx ' + res.status);
   const data = await res.json();
   return (data?.[0] || []).map(seg => seg?.[0] || '').join('');

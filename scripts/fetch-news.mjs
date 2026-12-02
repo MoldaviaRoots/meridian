@@ -136,6 +136,9 @@ function nextSlot(from) {
   return new Date(+from + INTERVAL_H * 3600e3);
 }
 
+// Recenzii, jocuri, rubrici: nu sunt știri
+const SKIP = /\breview\s*[–—-]|^(quiz|crossword|wordle|horoscope|podcast)\b|\bas it happened\b|^watch:|^video:|\bin pictures\b|\bphotos? of the (day|week)\b/i;
+
 // USGS: „M 6.1 - 45 km SSW of Adak, Alaska" → titlu lizibil
 function quakeTitle(t) {
   const m = t.match(/^M\s*([\d.]+)\s*-\s*(.+)$/i);
@@ -156,6 +159,7 @@ async function main() {
       parsed += items.length;
       let kept = 0;
       for (const it of items) {
+        if (SKIP.test(it.title)) continue;
         if (/usgs/i.test(feed.url)) {
           const depth = it.summary.match(/Depth\s*([\d.]+\s*km)/i)?.[1];
           it.title = quakeTitle(it.title);
@@ -225,10 +229,6 @@ async function main() {
     .slice(0, TOP_COUNT)
     .map(s => s.id);
 
-  // Traducere (doar știrile noi)
-  const fresh = selected.filter(s => !s.carried);
-  const translation = OFFLINE ? 'off' : await translateItems(fresh);
-
   // Informații suplimentare
   const extra = {};
   if (!NO_EXTRAS) {
@@ -242,6 +242,10 @@ async function main() {
       try { extra[k] = await fn(); } catch (e) { console.warn(`  ! ${k}: ${e.message}`); if (previous?.extras?.[k]) extra[k] = previous.extras[k]; }
     }
   }
+
+  // Traducere (doar știrile noi)
+  const fresh = selected.filter(s => !s.carried);
+  const translation = OFFLINE ? 'off' : await translateItems(fresh);
 
   const sourcesUsed = new Set(selected.flatMap(s => [s.source, ...(s.related || []).map(r => r.source)]));
   const data = {

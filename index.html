@@ -502,7 +502,7 @@ function renderTicker() {
     out.push(`<div class="tk"><b>${esc(m.label)}</b>${val}${delta(m.change, m.change != null && Math.abs(m.change) < 10 ? 2 : 1, '%')}</div>`);
   }
   if (!out.length) { $('.ticker').hidden = true; return; }
-  const src = [x.fx ? `Curs BNR din ${fmt(new Date(x.fx.date + 'T12:00:00Z'), { day: 'numeric', month: 'short' })}` : '', (x.markets?.length || x.crypto?.length) ? `piețe: ${x.marketsDate ? fmt(new Date(x.marketsDate + 'T12:00:00Z'), { day: 'numeric', month: 'short' }) : 'la ' + hm(new Date(D.generatedAt))}` : ''].filter(Boolean).join(', ');
+  const src = [x.fx ? `Curs ${esc(x.fx.source || 'BNR')} din ${fmt(new Date(x.fx.date + 'T12:00:00Z'), { day: 'numeric', month: 'short' })}` : '', (x.markets?.length || x.crypto?.length) ? `piețe: ${x.marketsDate ? fmt(new Date(x.marketsDate + 'T12:00:00Z'), { day: 'numeric', month: 'short' }) : 'la ' + hm(new Date(D.generatedAt))}` : ''].filter(Boolean).join(', ');
   $('#ticker').innerHTML = out.join('') + `<div class="tk src">${esc(src)}</div>`;
 }
 

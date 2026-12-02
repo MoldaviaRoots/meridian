@@ -12,7 +12,7 @@ const K = {
         'weapons', 'arms deal', 'nato', 'pentagon', 'defence', 'defense', 'hamas', 'hezbollah', 'houthi',
         'houthis', 'idf', 'blockade', 'nuclear weapons', 'casualties', 'drones', 'sea drone', 'conflict',
         'armata', 'armată', 'militar', 'militari', 'drone', 'atac', 'atacuri', 'apărare'],
-    1: ['attack', 'attacks', 'gaza', 'ukraine', 'ukrainian', 'kyiv', 'kremlin', 'sudan', 'security',
+    1: ['attack', 'attacks', 'gaza', 'west bank', 'ukraine', 'ukrainian', 'kyiv', 'kremlin', 'sudan', 'security',
         'ucraina', 'gaza', 'securitate'],
   },
   politica: {
@@ -31,7 +31,7 @@ const K = {
         'interest rate', 'interest rates', 'central bank', 'federal reserve', 'the fed', 'ecb', 'gdp',
         'recession', 'tariff', 'tariffs', 'oil prices', 'bitcoin', 'crypto', 'earnings', 'bond yields',
         'bursa', 'bursă', 'acțiuni', 'inflație', 'dobândă', 'dobânzi', 'pib', 'recesiune', 'tarife'],
-    2: ['economy', 'economic', 'markets', 'market', 'investors', 'shares', 'bank', 'banks', 'banking', 'trade',
+    2: ['economy', 'economic', 'markets', 'market', 'investors', 'shares', 'banks', 'banking', 'bank failure', 'bank of', 'trade',
         'oil price', 'crude', 'gold price', 'currency', 'dollar', 'euro', 'profit', 'revenue', 'imf',
         'debt', 'jobs report', 'unemployment', 'merger', 'acquisition', 'ipo', 'billion', 'retail sales',
         'economie', 'economic', 'piețe', 'investitori', 'bancă', 'bănci', 'curs', 'leu', 'datorie'],
